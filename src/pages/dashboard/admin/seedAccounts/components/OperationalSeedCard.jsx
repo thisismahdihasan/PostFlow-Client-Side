@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import SeedAvatar from './SeedAvatar';
 import { SeedStatusBadge, SeedSourceBadge } from './SeedStatusBadge';
 import SeedActionButtons from './SeedActionButtons';
+import { SeedYieldSummary } from './SeedYield';
 
 /**
  * Compact follower count formatter (e.g. 42.5K).
@@ -37,6 +38,7 @@ const OperationalSeedCard = ({
   onUpdateStatus,
   onDelete,
   onOpenDetails,
+  seedYield,
   isActing = false,
 }) => {
   const followersFormatted = formatFollowerCount(seed.followersCount);
@@ -93,6 +95,8 @@ const OperationalSeedCard = ({
           </span>
         )}
       </div>
+
+      <SeedYieldSummary seedYield={seedYield} />
 
       {/* Action Buttons */}
       <div className="flex items-center justify-end gap-2 border-t border-base-200/60 pt-2">

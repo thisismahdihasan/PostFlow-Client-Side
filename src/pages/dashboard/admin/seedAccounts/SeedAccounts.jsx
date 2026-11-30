@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate } from 'react-router';
 import {
@@ -12,6 +12,7 @@ import {
   Instagram,
   Sparkles,
   Compass,
+  ArrowUpDown,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
@@ -36,6 +37,7 @@ const SeedAccounts = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionId, setActionId] = useState(null);
   const [selectedSeedForDetails, setSelectedSeedForDetails] = useState(null);
+  const [usSort, setUsSort] = useState(null); // null | 'desc' | 'asc'
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['lead-seeds', statusFilter, searchVal],
@@ -49,11 +51,55 @@ const SeedAccounts = () => {
     enabled: !!isAdmin,
   });
 
+  const { data: yieldData } = useQuery({
+    queryKey: ['lead-seeds', 'yield'],
+    queryFn: async () => (await axiosSecure.get('/api/lead-seeds/yield')).data,
+    enabled: !!isAdmin,
+  });
+
+  const yieldBySeedId = useMemo(
+    () => new Map((yieldData?.seeds || []).map((row) => [row.seedAccountId, row])),
+    [yieldData]
+  );
+
   if (roleLoading) return <LoadingState />;
   if (roleError) return <ErrorState message="Failed to load user permissions." />;
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
 
   const seeds = data?.seeds || [];
+  const orphans = yieldData?.orphanAttributions || [];
+
+  // Sort by unrounded US%; seeds without a percentage always sort last.
+  const sortedSeeds = usSort
+    ? [...seeds].sort((a, b) => {
+        const pa = yieldBySeedId.get(a._id)?.usPercent;
+        const pb = yieldBySeedId.get(b._id)?.usPercent;
+        const aNull = typeof pa !== 'number';
+        const bNull = typeof pb !== 'number';
+        if (aNull || bNull) return aNull === bNull ? 0 : aNull ? 1 : -1;
+        return usSort === 'desc' ? pb - pa : pa - pb;
+      })
+    : seeds;
+  const toggleUsSort = () => setUsSort((cur) => (cur === null ? 'desc' : cur === 'desc' ? 'asc' : null));
+  const yieldHeaders = (
+    <>
+      <th className="py-4 px-4 text-center">Checked</th>
+      <th className="py-4 px-4 text-center">US</th>
+      <th className="py-4 px-4 text-center">
+        <button
+          type="button"
+          onClick={toggleUsSort}
+          className="inline-flex items-center gap-1 uppercase font-bold"
+          title="Sort by US% (seeds without data last)"
+        >
+          US%
+          <ArrowUpDown className="w-3 h-3" />
+          {usSort && <span className="normal-case font-normal">{usSort === 'desc' ? 'high-low' : 'low-high'}</span>}
+        </button>
+      </th>
+      <th className="py-4 px-4 text-center">Verdict</th>
+    </>
+  );
   const totalCount = data?.count || 0;
 
   // Compute stat counts from current dataset
@@ -263,6 +309,20 @@ const SeedAccounts = () => {
         </div>
       </div>
 
+      {statusFilter !== 'candidate' && (
+        <p className="text-xs text-base-content/50 px-1">
+          Checked / US / US% are lifetime, current-state counts of enriched lead candidates attributed to each seed
+          (not historical ROI). Verdicts are provisional suggestions: under 50 checked = not enough data; 15%+ good;
+          10-15% watch; under 10% review. Nothing is paused automatically.
+          {orphans.length > 0 && (
+            <span className="text-warning">
+              {' '}Unmatched seed IDs on candidates:{' '}
+              {orphans.map((o) => `${o.seedAccountId} (${o.checked})`).join(', ')}.
+            </span>
+          )}
+        </p>
+      )}
+
       {/* Main Seed List / Review Area */}
       {isLoading ? (
         <div className="card bg-base-100 border border-base-200 p-12 text-center text-base-content/60 rounded-3xl shadow-xs">
@@ -324,14 +384,16 @@ const SeedAccounts = () => {
                     <th className="py-4 px-4 text-center">Status</th>
                     <th className="py-4 px-4 text-center">Source</th>
                     <th className="py-4 px-4">Activity Info</th>
+                    {yieldHeaders}
                     <th className="py-4 px-6 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-base-200">
-                  {seeds.map((seed) => (
+                  {sortedSeeds.map((seed) => (
                     <OperationalSeedRow
                       key={seed._id}
                       seed={seed}
+                      seedYield={yieldBySeedId.get(seed._id)}
                       onUpdateStatus={handleUpdateStatus}
                       onDelete={handleDeleteSeed}
                       onOpenDetails={(s) => setSelectedSeedForDetails(s)}
@@ -345,10 +407,11 @@ const SeedAccounts = () => {
 
           {/* Mobile Responsive Cards */}
           <div className="md:hidden space-y-3">
-            {seeds.map((seed) => (
+            {sortedSeeds.map((seed) => (
               <OperationalSeedCard
                 key={seed._id}
                 seed={seed}
+                seedYield={yieldBySeedId.get(seed._id)}
                 onUpdateStatus={handleUpdateStatus}
                 onDelete={handleDeleteSeed}
                 onOpenDetails={(s) => setSelectedSeedForDetails(s)}
@@ -370,14 +433,16 @@ const SeedAccounts = () => {
                     <th className="py-4 px-4 text-center">Status</th>
                     <th className="py-4 px-4 text-center">Source</th>
                     <th className="py-4 px-4">Discovery / Verified Info</th>
+                    {yieldHeaders}
                     <th className="py-4 px-6 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-base-200">
-                  {seeds.map((seed) => (
+                  {sortedSeeds.map((seed) => (
                     <OperationalSeedRow
                       key={seed._id}
                       seed={seed}
+                      seedYield={yieldBySeedId.get(seed._id)}
                       onUpdateStatus={handleUpdateStatus}
                       onDelete={handleDeleteSeed}
                       onOpenDetails={(s) => setSelectedSeedForDetails(s)}
@@ -391,7 +456,7 @@ const SeedAccounts = () => {
 
           {/* Mobile Responsive Cards */}
           <div className="md:hidden space-y-3">
-            {seeds.map((seed) =>
+            {sortedSeeds.map((seed) =>
               seed.status === 'candidate' ? (
                 <CandidateCard
                   key={seed._id}
@@ -405,6 +470,7 @@ const SeedAccounts = () => {
                 <OperationalSeedCard
                   key={seed._id}
                   seed={seed}
+                  seedYield={yieldBySeedId.get(seed._id)}
                   onUpdateStatus={handleUpdateStatus}
                   onDelete={handleDeleteSeed}
                   onOpenDetails={(s) => setSelectedSeedForDetails(s)}

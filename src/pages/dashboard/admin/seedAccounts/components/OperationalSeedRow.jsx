@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import SeedAvatar from './SeedAvatar';
 import { SeedStatusBadge, SeedSourceBadge } from './SeedStatusBadge';
 import SeedActionButtons from './SeedActionButtons';
+import { SeedVerdictBadge, SeedUsPercent } from './SeedYield';
 
 /**
  * Compact follower count formatter (e.g. 42.5K).
@@ -36,6 +37,7 @@ const OperationalSeedRow = ({
   onUpdateStatus,
   onDelete,
   onOpenDetails,
+  seedYield,
   isActing = false,
 }) => {
   const followersFormatted = formatFollowerCount(seed.followersCount);
@@ -126,6 +128,32 @@ const OperationalSeedRow = ({
         ) : (
           <span className="text-base-content/40">—</span>
         )}
+      </td>
+
+      {/* Lifetime US yield (current-state, not historical ROI) */}
+      <td className="py-3.5 px-4 text-center text-sm tabular-nums">
+        {seedYield ? (
+          <>
+            {seedYield.checked}
+            {seedYield.missingGeography > 0 && (
+              <div
+                className="text-[10px] text-base-content/50"
+                title="Completed candidates without a reliable geography result"
+              >
+                {seedYield.missingGeography} unknown geo
+              </div>
+            )}
+          </>
+        ) : (
+          '—'
+        )}
+      </td>
+      <td className="py-3.5 px-4 text-center text-sm tabular-nums">{seedYield ? seedYield.us : '—'}</td>
+      <td className="py-3.5 px-4 text-center text-sm tabular-nums">
+        {seedYield ? <SeedUsPercent value={seedYield.usPercent} /> : '—'}
+      </td>
+      <td className="py-3.5 px-4 text-center">
+        {seedYield ? <SeedVerdictBadge verdict={seedYield.verdict} /> : '—'}
       </td>
 
       {/* Actions */}
