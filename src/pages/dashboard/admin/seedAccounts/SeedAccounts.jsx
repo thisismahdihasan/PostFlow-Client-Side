@@ -81,6 +81,8 @@ const SeedAccounts = () => {
         return usSort === 'desc' ? pb - pa : pa - pb;
       })
     : seeds;
+  // Discovery Info only has content for candidates; hide the column when none are shown.
+  const showDiscoveryInfo = sortedSeeds.some((seed) => seed.status === 'candidate');
   const toggleUsSort = () => setUsSort((cur) => (cur === null ? 'desc' : cur === 'desc' ? 'asc' : null));
   const yieldHeaders = (
     <>
@@ -386,7 +388,7 @@ const SeedAccounts = () => {
                   <tr>
                     <th className="py-4 px-6">Account</th>
                     <th className="py-4 px-4 text-center">Status</th>
-                    <th className="py-4 px-4">Activity Info</th>
+                    {showDiscoveryInfo && <th className="py-4 px-4">Discovery Info</th>}
                     {yieldHeaders}
                     <th className="py-4 px-6 text-right">Actions</th>
                   </tr>
@@ -397,6 +399,7 @@ const SeedAccounts = () => {
                       key={seed._id}
                       seed={seed}
                       seedYield={yieldBySeedId.get(seed._id)}
+                      showDiscoveryInfo={showDiscoveryInfo}
                       onUpdateStatus={handleUpdateStatus}
                       onDelete={handleDeleteSeed}
                       onOpenDetails={(s) => setSelectedSeedForDetails(s)}
@@ -434,7 +437,7 @@ const SeedAccounts = () => {
                   <tr>
                     <th className="py-4 px-6">Account</th>
                     <th className="py-4 px-4 text-center">Status</th>
-                    <th className="py-4 px-4">Discovery / Verified Info</th>
+                    {showDiscoveryInfo && <th className="py-4 px-4">Discovery Info</th>}
                     {yieldHeaders}
                     <th className="py-4 px-6 text-right">Actions</th>
                   </tr>
@@ -445,6 +448,7 @@ const SeedAccounts = () => {
                       key={seed._id}
                       seed={seed}
                       seedYield={yieldBySeedId.get(seed._id)}
+                      showDiscoveryInfo={showDiscoveryInfo}
                       onUpdateStatus={handleUpdateStatus}
                       onDelete={handleDeleteSeed}
                       onOpenDetails={(s) => setSelectedSeedForDetails(s)}

@@ -38,6 +38,7 @@ const OperationalSeedRow = ({
   onDelete,
   onOpenDetails,
   seedYield,
+  showDiscoveryInfo = true,
   isActing = false,
 }) => {
   const followersFormatted = formatFollowerCount(seed.followersCount);
@@ -84,7 +85,8 @@ const OperationalSeedRow = ({
         <SeedStatusBadge status={seed.status} size="sm" />
       </td>
 
-      {/* Activity / Scanning / Discovery Info */}
+      {/* Discovery info: only rendered when the visible rows include a candidate */}
+      {showDiscoveryInfo && (
       <td className="py-3.5 px-4 text-xs">
         {seed.status === 'candidate' ? (
           <div className="space-y-1 max-w-xs">
@@ -111,22 +113,16 @@ const OperationalSeedRow = ({
               </p>
             )}
           </div>
-        ) : seed.verifiedAt ? (
-          <div className="space-y-0.5">
-            {seed.lastScannedAt ? (
-              <div className="text-base-content/60">Scanned {formatDate(seed.lastScannedAt)}</div>
-            ) : (
-              <span className="text-base-content/40">—</span>
-            )}
-          </div>
-        ) : seed.discoveredFromUsername ? (
-          <div className="text-base-content/60">
-            From @{seed.discoveredFromUsername}
+        ) : seed.discoveredFromUsername || seed.lastScannedAt ? (
+          <div className="space-y-0.5 text-base-content/60">
+            {seed.discoveredFromUsername && <div>From @{seed.discoveredFromUsername}</div>}
+            {seed.lastScannedAt && <div>Scanned {formatDate(seed.lastScannedAt)}</div>}
           </div>
         ) : (
           <span className="text-base-content/40">—</span>
         )}
       </td>
+      )}
 
       {/* Lifetime US yield (current-state, not historical ROI) */}
       <td className="py-3.5 px-2 text-center text-sm tabular-nums">
