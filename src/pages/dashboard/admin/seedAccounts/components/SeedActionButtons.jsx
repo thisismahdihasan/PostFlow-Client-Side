@@ -31,10 +31,12 @@ const SeedActionButtons = ({
   const isPaused = seed.status === 'paused';
   const isArchived = seed.status === 'archived';
 
-  const btnBaseClass = layout === 'card' || layout === 'modal' ? 'btn-sm' : 'btn-xs';
+  const iconOnly = layout === 'compact';
+  const btnBaseClass =
+    (layout === 'card' || layout === 'modal' ? 'btn-sm' : 'btn-xs') + (iconOnly ? ' btn-square' : '');
 
   return (
-    <div className={`flex items-center gap-1.5 flex-wrap ${className}`}>
+    <div className={`flex items-center gap-1.5 flex-nowrap ${className}`}>
       {/* Candidate Actions: Approve + Reject */}
       {isCandidate && (
         <>
@@ -48,11 +50,12 @@ const SeedActionButtons = ({
               )
             }
             disabled={isActing}
-            className={`btn btn-success ${btnBaseClass} text-white rounded-xl gap-1.5 font-semibold shadow-xs transition-transform active:scale-95`}
+            className={`btn shrink-0 btn-success ${btnBaseClass} text-white rounded-xl gap-1.5 font-semibold shadow-xs transition-transform active:scale-95`}
             title="Approve candidate into verified seed pool"
+            aria-label="Approve candidate into verified seed pool"
           >
             <Check className="w-3.5 h-3.5 shrink-0" />
-            Approve
+            {!iconOnly && 'Approve'}
           </button>
           <button
             onClick={() =>
@@ -64,11 +67,12 @@ const SeedActionButtons = ({
               )
             }
             disabled={isActing}
-            className={`btn btn-ghost ${btnBaseClass} text-error hover:bg-error/10 rounded-xl gap-1 font-semibold transition`}
+            className={`btn shrink-0 btn-ghost ${btnBaseClass} text-error hover:bg-error/10 rounded-xl gap-1 font-semibold transition`}
             title="Reject and archive candidate"
+            aria-label="Reject and archive candidate"
           >
             <X className="w-3.5 h-3.5 shrink-0" />
-            Reject
+            {!iconOnly && 'Reject'}
           </button>
         </>
       )}
@@ -86,11 +90,12 @@ const SeedActionButtons = ({
               )
             }
             disabled={isActing}
-            className={`btn btn-ghost ${btnBaseClass} text-warning hover:bg-warning/10 rounded-xl gap-1 font-semibold transition`}
+            className={`btn shrink-0 btn-ghost ${btnBaseClass} text-warning hover:bg-warning/10 rounded-xl gap-1 font-semibold transition`}
             title="Pause seed account"
+            aria-label="Pause seed account"
           >
             <Pause className="w-3.5 h-3.5 shrink-0" />
-            Pause
+            {!iconOnly && 'Pause'}
           </button>
           <button
             onClick={() =>
@@ -102,11 +107,12 @@ const SeedActionButtons = ({
               )
             }
             disabled={isActing}
-            className={`btn btn-ghost ${btnBaseClass} text-error hover:bg-error/10 rounded-xl gap-1 font-semibold transition`}
+            className={`btn shrink-0 btn-ghost ${btnBaseClass} text-error hover:bg-error/10 rounded-xl gap-1 font-semibold transition`}
             title="Archive seed account"
+            aria-label="Archive seed account"
           >
             <Archive className="w-3.5 h-3.5 shrink-0" />
-            Archive
+            {!iconOnly && 'Archive'}
           </button>
         </>
       )}
@@ -124,11 +130,12 @@ const SeedActionButtons = ({
               )
             }
             disabled={isActing}
-            className={`btn btn-ghost ${btnBaseClass} text-success hover:bg-success/10 rounded-xl gap-1 font-semibold transition`}
+            className={`btn shrink-0 btn-ghost ${btnBaseClass} text-success hover:bg-success/10 rounded-xl gap-1 font-semibold transition`}
             title="Resume seed account"
+            aria-label="Resume seed account"
           >
             <Play className="w-3.5 h-3.5 shrink-0" />
-            Resume
+            {!iconOnly && 'Resume'}
           </button>
           <button
             onClick={() =>
@@ -140,11 +147,12 @@ const SeedActionButtons = ({
               )
             }
             disabled={isActing}
-            className={`btn btn-ghost ${btnBaseClass} text-error hover:bg-error/10 rounded-xl gap-1 font-semibold transition`}
+            className={`btn shrink-0 btn-ghost ${btnBaseClass} text-error hover:bg-error/10 rounded-xl gap-1 font-semibold transition`}
             title="Archive seed account"
+            aria-label="Archive seed account"
           >
             <Archive className="w-3.5 h-3.5 shrink-0" />
-            Archive
+            {!iconOnly && 'Archive'}
           </button>
         </>
       )}
@@ -162,20 +170,22 @@ const SeedActionButtons = ({
               )
             }
             disabled={isActing}
-            className={`btn btn-ghost ${btnBaseClass} text-primary hover:bg-primary/10 rounded-xl gap-1 font-semibold transition`}
+            className={`btn shrink-0 btn-ghost ${btnBaseClass} text-primary hover:bg-primary/10 rounded-xl gap-1 font-semibold transition`}
             title="Restore seed account to verified"
+            aria-label="Restore seed account to verified"
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-            Restore
+            {!iconOnly && 'Restore'}
           </button>
           <button
             onClick={() => onDelete(seed)}
             disabled={isActing}
-            className={`btn btn-ghost ${btnBaseClass} text-error hover:bg-error/10 rounded-xl gap-1 font-semibold transition`}
+            className={`btn shrink-0 btn-ghost ${btnBaseClass} text-error hover:bg-error/10 rounded-xl gap-1 font-semibold transition`}
             title="Permanently delete archived seed"
+            aria-label="Permanently delete archived seed"
           >
             <Trash2 className="w-3.5 h-3.5 shrink-0" />
-            Delete
+            {!iconOnly && 'Delete'}
           </button>
         </>
       )}
@@ -184,8 +194,9 @@ const SeedActionButtons = ({
       {showDetailsButton && onOpenDetails && (
         <button
           onClick={() => onOpenDetails(seed)}
-          className={`btn btn-ghost ${btnBaseClass} rounded-xl text-base-content/60 hover:text-base-content hover:bg-base-200 gap-1 font-medium transition`}
+          className={`btn shrink-0 btn-ghost ${btnBaseClass} rounded-xl text-base-content/60 hover:text-base-content hover:bg-base-200 gap-1 font-medium transition`}
           title="View full account & discovery details"
+          aria-label="View full account & discovery details"
         >
           <Eye className="w-3.5 h-3.5 shrink-0" />
           {layout === 'card' ? 'Details' : ''}

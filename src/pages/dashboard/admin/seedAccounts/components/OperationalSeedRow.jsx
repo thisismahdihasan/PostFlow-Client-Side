@@ -1,9 +1,9 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import SeedAvatar from './SeedAvatar';
-import { SeedStatusBadge, SeedSourceBadge } from './SeedStatusBadge';
+import { SeedStatusBadge } from './SeedStatusBadge';
 import SeedActionButtons from './SeedActionButtons';
-import { SeedVerdictBadge, SeedUsPercent } from './SeedYield';
+import { SeedChecked, SeedVerdictBadge, SeedUsPercent } from './SeedYield';
 
 /**
  * Compact follower count formatter (e.g. 42.5K).
@@ -55,20 +55,26 @@ const OperationalSeedRow = ({
           <div className="min-w-0">
             <div className="font-bold text-sm text-base-content flex items-center gap-1.5 truncate">
               @{seed.username}
+              <a
+                href={seed.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="View Instagram profile"
+                aria-label={`View @${seed.username} on Instagram`}
+                className="text-primary/70 hover:text-primary"
+              >
+                <ExternalLink className="w-3 h-3" />
+              </a>
               {followersFormatted && (
                 <span className="text-[11px] font-normal text-base-content/50 whitespace-nowrap">
                   ({followersFormatted})
                 </span>
               )}
             </div>
-            <a
-              href={seed.profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-primary/70 hover:text-primary hover:underline inline-flex items-center gap-1 mt-0.5"
-            >
-              View profile <ExternalLink className="w-2.5 h-2.5" />
-            </a>
+            <div className="text-xs text-base-content/50 mt-0.5 whitespace-nowrap">
+              {seed.source === 'auto-discovery' ? 'Auto discovery' : 'Manual'}
+              {seed.verifiedAt && ` · Verified ${formatDate(seed.verifiedAt)}`}
+            </div>
           </div>
         </div>
       </td>
@@ -76,11 +82,6 @@ const OperationalSeedRow = ({
       {/* Status */}
       <td className="py-3.5 px-4 text-center">
         <SeedStatusBadge status={seed.status} size="sm" />
-      </td>
-
-      {/* Source */}
-      <td className="py-3.5 px-4 text-center">
-        <SeedSourceBadge source={seed.source} size="xs" />
       </td>
 
       {/* Activity / Scanning / Discovery Info */}
@@ -112,13 +113,10 @@ const OperationalSeedRow = ({
           </div>
         ) : seed.verifiedAt ? (
           <div className="space-y-0.5">
-            <div className="text-base-content/80 font-medium">
-              Verified {formatDate(seed.verifiedAt)}
-            </div>
-            {seed.lastScannedAt && (
-              <div className="text-[10px] text-base-content/40">
-                Scanned {formatDate(seed.lastScannedAt)}
-              </div>
+            {seed.lastScannedAt ? (
+              <div className="text-base-content/60">Scanned {formatDate(seed.lastScannedAt)}</div>
+            ) : (
+              <span className="text-base-content/40">—</span>
             )}
           </div>
         ) : seed.discoveredFromUsername ? (
@@ -131,28 +129,14 @@ const OperationalSeedRow = ({
       </td>
 
       {/* Lifetime US yield (current-state, not historical ROI) */}
-      <td className="py-3.5 px-4 text-center text-sm tabular-nums">
-        {seedYield ? (
-          <>
-            {seedYield.checked}
-            {seedYield.missingGeography > 0 && (
-              <div
-                className="text-[10px] text-base-content/50"
-                title="Completed candidates without a reliable geography result"
-              >
-                {seedYield.missingGeography} unknown geo
-              </div>
-            )}
-          </>
-        ) : (
-          '—'
-        )}
+      <td className="py-3.5 px-2 text-center text-sm tabular-nums">
+        {seedYield ? <SeedChecked seedYield={seedYield} /> : '—'}
       </td>
-      <td className="py-3.5 px-4 text-center text-sm tabular-nums">{seedYield ? seedYield.us : '—'}</td>
-      <td className="py-3.5 px-4 text-center text-sm tabular-nums">
+      <td className="py-3.5 px-2 text-center text-sm tabular-nums">{seedYield ? seedYield.us : '—'}</td>
+      <td className="py-3.5 px-2 text-center text-sm tabular-nums">
         {seedYield ? <SeedUsPercent value={seedYield.usPercent} /> : '—'}
       </td>
-      <td className="py-3.5 px-4 text-center">
+      <td className="py-3.5 px-2 text-center">
         {seedYield ? <SeedVerdictBadge verdict={seedYield.verdict} /> : '—'}
       </td>
 

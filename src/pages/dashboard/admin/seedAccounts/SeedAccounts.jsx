@@ -13,6 +13,7 @@ import {
   Sparkles,
   Compass,
   ArrowUpDown,
+  Info,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
@@ -37,7 +38,7 @@ const SeedAccounts = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionId, setActionId] = useState(null);
   const [selectedSeedForDetails, setSelectedSeedForDetails] = useState(null);
-  const [usSort, setUsSort] = useState(null); // null | 'desc' | 'asc'
+  const [usSort, setUsSort] = useState('desc'); // 'desc' | 'asc' | null (server order)
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['lead-seeds', statusFilter, searchVal],
@@ -83,9 +84,9 @@ const SeedAccounts = () => {
   const toggleUsSort = () => setUsSort((cur) => (cur === null ? 'desc' : cur === 'desc' ? 'asc' : null));
   const yieldHeaders = (
     <>
-      <th className="py-4 px-4 text-center">Checked</th>
-      <th className="py-4 px-4 text-center">US</th>
-      <th className="py-4 px-4 text-center">
+      <th className="py-4 px-2 text-center">Checked</th>
+      <th className="py-4 px-2 text-center">US</th>
+      <th className="py-4 px-2 text-center">
         <button
           type="button"
           onClick={toggleUsSort}
@@ -97,7 +98,7 @@ const SeedAccounts = () => {
           {usSort && <span className="normal-case font-normal">{usSort === 'desc' ? 'high-low' : 'low-high'}</span>}
         </button>
       </th>
-      <th className="py-4 px-4 text-center">Verdict</th>
+      <th className="py-4 px-2 text-center">Verdict</th>
     </>
   );
   const totalCount = data?.count || 0;
@@ -310,17 +311,20 @@ const SeedAccounts = () => {
       </div>
 
       {statusFilter !== 'candidate' && (
-        <p className="text-xs text-base-content/50 px-1">
-          Checked / US / US% are lifetime, current-state counts of enriched lead candidates attributed to each seed
-          (not historical ROI). Verdicts are provisional suggestions: under 50 checked = not enough data; 15%+ good;
-          10-15% watch; under 10% review. Nothing is paused automatically.
-          {orphans.length > 0 && (
-            <span className="text-warning">
-              {' '}Unmatched seed IDs on candidates:{' '}
-              {orphans.map((o) => `${o.seedAccountId} (${o.checked})`).join(', ')}.
-            </span>
-          )}
-        </p>
+        <div className="flex items-center gap-1.5 text-xs text-base-content/50 px-1">
+          <span>Lifetime US yield per seed (current state, not ROI).</span>
+          <span
+            className="tooltip tooltip-bottom before:max-w-xs before:whitespace-normal before:text-left"
+            data-tip={`Checked / US / US% are lifetime, current-state counts of enriched lead candidates attributed to each seed, not historical ROI. Verdicts are provisional suggestions: under 50 checked = not enough data; 15%+ good; 10-15% watch; under 10% review. Nothing is paused automatically.${
+              orphans.length ? ` Unmatched seed IDs on candidates: ${orphans.map((o) => `${o.seedAccountId} (${o.checked})`).join(', ')}.` : ''
+            }`}
+          >
+            <button type="button" aria-label="About seed yield metrics" className="text-base-content/60 hover:text-base-content">
+              <Info className="w-3.5 h-3.5" />
+            </button>
+          </span>
+          {orphans.length > 0 && <span className="text-warning">{orphans.length} unmatched seed ID(s)</span>}
+        </div>
       )}
 
       {/* Main Seed List / Review Area */}
@@ -382,7 +386,6 @@ const SeedAccounts = () => {
                   <tr>
                     <th className="py-4 px-6">Account</th>
                     <th className="py-4 px-4 text-center">Status</th>
-                    <th className="py-4 px-4 text-center">Source</th>
                     <th className="py-4 px-4">Activity Info</th>
                     {yieldHeaders}
                     <th className="py-4 px-6 text-right">Actions</th>
@@ -431,7 +434,6 @@ const SeedAccounts = () => {
                   <tr>
                     <th className="py-4 px-6">Account</th>
                     <th className="py-4 px-4 text-center">Status</th>
-                    <th className="py-4 px-4 text-center">Source</th>
                     <th className="py-4 px-4">Discovery / Verified Info</th>
                     {yieldHeaders}
                     <th className="py-4 px-6 text-right">Actions</th>

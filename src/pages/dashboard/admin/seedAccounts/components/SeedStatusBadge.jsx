@@ -53,7 +53,7 @@ export const SeedSourceBadge = ({ source, size = 'xs', className = '' }) => {
 
   return (
     <span
-      className={`badge font-mono capitalize ${badgeSizeClass} ${
+      className={`badge font-mono capitalize whitespace-nowrap ${badgeSizeClass} ${
         isAuto ? 'badge-outline badge-primary font-semibold' : 'badge-ghost text-base-content/60'
       } ${className}`}
     >
