@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { IoCreateOutline, IoHomeOutline } from 'react-icons/io5';
-import { Users, Hash, Settings2, History, Settings, BrainCircuit, Sprout, UserCheck } from 'lucide-react';
+import { Users, Hash, Settings2, History, Settings, BrainCircuit, Sprout, UserCheck, Gauge } from 'lucide-react';
 import LoadingState from '../../components/common/LoadingState';
 import { useMe } from '../../hooks/useMe';
 
@@ -198,6 +198,12 @@ const DashboardLayout = () => {
                     <NavLink to="/dashboard/seed-accounts" className={navClass}>
                       <Sprout className="w-5 h-5" />
                       <span className="font-semibold">Seed Accounts</span>
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink to="/dashboard/apify-resources" className={navClass}>
+                      <Gauge className="w-5 h-5" />
+                      <span className="font-semibold">Apify Resources</span>
                     </NavLink>
                   </li>
                   <li>

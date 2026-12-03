@@ -27,6 +27,7 @@ const SyncRunDetails = lazy(() => import('../pages/dashboard/syncHistory/SyncRun
 const PlatformSettings = lazy(() => import('../pages/dashboard/admin/platformSettings/PlatformSettings'));
 const AiSettings = lazy(() => import('../pages/dashboard/admin/aiSettings/AiSettings'));
 const SeedAccounts = lazy(() => import('../pages/dashboard/admin/seedAccounts/SeedAccounts'));
+const ApifyResources = lazy(() => import('../pages/dashboard/admin/apifyResources/ApifyResources'));
 
 export const router = createBrowserRouter([
   {
@@ -184,6 +185,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingState fullScreen={true} />}>
             <SeedAccounts />
+          </Suspense>
+        ),
+      },
+      {
+        path: '/dashboard/apify-resources',
+        element: (
+          <Suspense fallback={<LoadingState fullScreen={true} />}>
+            <ApifyResources />
           </Suspense>
         ),
       },
